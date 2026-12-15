@@ -10,7 +10,7 @@ import { AD_PARAMS } from "../shared/crm.js"
 const registryUrl = () => process.env.LEADS_REGISTRY_URL || ""
 const registryToken = () => process.env.LEADS_REGISTRY_TOKEN || ""
 
-const PROPERTIES = ["Time Square", "Venus", "Koktem Towers", "Koktem Grand"]
+const PROPERTIES = ["Time Square", "Venus", "Koktem Grand"]
 const PLACEMENTS = ["header", "hero", "footer", "viewing"]
 const PHONE_PATTERN = /^\+7\d{10}$/
 

@@ -26,21 +26,20 @@ const kkOverlays: Record<PropertySlug, PropertyOverlay> = {
     h1: "Алматыдағы Time Square бизнес-орталығы",
     metaTitle: "Time Square — Алматыдағы А класты бизнес-орталықта офис жалдау | TMK WorkFlow",
     metaDescription:
-      "Time Square — Алматы, Самал-3-тегі А класты бизнес-орталық. 2 және 3-қабаттарда 900 м²-ден офис блоктары, бірінші қабатта 400 м² коммерция, 72 орындық жер асты паркинг.",
-    coverAlt: "Алматыдағы Time Square бизнес-орталығы, Іле Алатауы аясында дроннан көрініс",
-    heroPhotoAlt:
-      "Алматы, Самал-3 шағын ауданындағы А класты Time Square бизнес-орталығы, Іле Алатауына панорама",
+      "Time Square — Алматы, Самал-3-тегі А класты бизнес-орталық. 2 және 3-қабаттарда 900 м² офис — 21 500 ₸/м²/ай ҚҚС-сыз, 1-қабатта 400 м² коммерция — 17 000 ₸/м²/ай ҚҚС-сыз.",
+    coverAlt: "Алматыдағы Time Square бизнес-орталығы, көшеден көрініс",
+    heroPhotoAlt: "Алматы, Самал-3 шағын ауданындағы А класты Time Square бизнес-орталығы, жерден көрініс",
     address: "Самал-3 шағын ауданы, 15/1, Алматы",
     shortLabel: "А класс · Самал-3",
-    cardFacts: ["900 м²-ден офис блоктары", "Коммерция 400 м²", "Жер асты паркинг"],
+    cardFacts: ["Офистер 21 500 ₸/м²", "Коммерция 17 000 ₸/м²", "Жер асты паркинг"],
     availabilitySummary: "2 және 3-қабаттарда офис блоктары, 1-қабатта коммерция",
     description: [
       "Алматы қаласының үздік локациясындағы А класты жаңа премиум бизнес-орталық. Заманауи инженерия, кәсіби PM және FM қызметтері, кепілдендірілген трафик, жоғары көлік қолжетімділігі және жоғары мәртебе — Time Square-де кепілдендірілген.",
     ],
     availability: [
-      { note: "офис блогы, 2-қабат", rate: "25 000 ₸/м²/ай ҚҚС-сыз" },
-      { note: "офис блогы, 3-қабат", rate: "25 000 ₸/м²/ай ҚҚС-сыз" },
-      { note: "коммерция, 1-қабат", rate: "19 000 ₸/м²/ай ҚҚС-сыз" },
+      { note: "офис блогы, 2-қабат", rate: "21 500 ₸/м²/ай ҚҚС-сыз" },
+      { note: "офис блогы, 3-қабат", rate: "21 500 ₸/м²/ай ҚҚС-сыз" },
+      { note: "коммерция, 1-қабат", rate: "17 000 ₸/м²/ай ҚҚС-сыз" },
     ],
     splitNote: "Офистер мен коммерциялық алаңды бөлуге болады",
     specs: [
@@ -162,17 +161,22 @@ const kkOverlays: Record<PropertySlug, PropertyOverlay> = {
     h1: "Алматыдағы Koktem Grand бизнес-орталығы",
     metaTitle: "Koktem Grand — Достық 210-дағы B+ класты офис жалдау, Алматы | TMK WorkFlow",
     metaDescription:
-      "Koktem Grand — Алматы, Достық даңғылы, 210-дағы B+ класты бизнес-орталық. 9-қабатта 1 250 м² офис. Жерүсті және жер асты паркинг.",
+      "Koktem Grand — Алматы, Достық даңғылы, 210-дағы B+ класты бизнес-орталық. Офистер 400, 600, 800 және 1 250 м², ставка 18 100 ₸/м²/ай ҚҚС-сыз.",
     coverAlt: "Алматыдағы Koktem Grand бизнес-орталығының қасбеті",
     heroPhotoAlt: "B+ класты Koktem Grand бизнес-орталығы, Достық даңғылы 210, Алматы",
     address: "Достық даңғылы, 210, Медеу ауданы, Алматы",
     shortLabel: "B+ класс · Достық даңғылы",
-    cardFacts: ["Офис 1 250 м², 9-қабат", "18 100 ₸/м²/ай ҚҚС-сыз", "Жерүсті және жер асты паркинг"],
-    availabilitySummary: "9-қабаттағы офис — 1 250 м²",
+    cardFacts: ["400–1 250 м²", "18 100 ₸/м²/ай ҚҚС-сыз", "Жерүсті және жер асты паркинг"],
+    availabilitySummary: "Офистер 400, 600, 800 және 1 250 м²",
     description: [
       "Достық даңғылындағы B+ класты бизнес-орталық: еркін жоспарлау, орталық кондиционерлеу және паркинг. Ставкаға коммуналдық қызметтер, OPEX, әрлеу және жиһаз кіреді; тазалау мен интернет бөлек төленеді.",
     ],
-    availability: [{ note: "9-қабат", rate: "18 100 ₸/м²/ай ҚҚС-сыз" }],
+    availability: [
+      { note: "офис", rate: "18 100 ₸/м²/ай ҚҚС-сыз" },
+      { note: "офис", rate: "18 100 ₸/м²/ай ҚҚС-сыз" },
+      { note: "офис", rate: "18 100 ₸/м²/ай ҚҚС-сыз" },
+      { note: "9-қабат", rate: "18 100 ₸/м²/ай ҚҚС-сыз" },
+    ],
     splitNote:
       "Ставкаға коммуналдық қызметтер, OPEX, әрлеу және жиһаз кіреді. Тазалау мен интернет бөлек төленеді.",
     specs: [
@@ -208,21 +212,20 @@ const enOverlays: Record<PropertySlug, PropertyOverlay> = {
     h1: "Time Square business center in Almaty",
     metaTitle: "Time Square — Class A office lease in Almaty | TMK WorkFlow",
     metaDescription:
-      "Time Square — Class A business center in Samal-3, Almaty. Office blocks from 900 m² on floors 2 and 3, 400 m² retail on the ground floor, underground parking for 72 cars.",
-    coverAlt: "Time Square business center in Almaty, drone view with Zailiysky Alatau mountains",
-    heroPhotoAlt:
-      "Class A Time Square business center in Samal-3, Almaty, with a panorama of the Zailiysky Alatau mountains",
+      "Time Square — Class A business center in Samal-3, Almaty. Office blocks 900 m² on floors 2 and 3 — 21 500 ₸/m²/month excl. VAT; retail 400 m² — 17 000 ₸/m²/month excl. VAT.",
+    coverAlt: "Time Square business center in Almaty, street view",
+    heroPhotoAlt: "Class A Time Square business center in Samal-3, Almaty, ground view",
     address: "Samal-3 microdistrict, 15/1, Almaty",
     shortLabel: "Class A · Samal-3",
-    cardFacts: ["Office blocks from 900 m²", "Retail 400 m²", "Underground parking"],
+    cardFacts: ["Offices 21 500 ₸/m²", "Retail 17 000 ₸/m²", "Underground parking"],
     availabilitySummary: "Office blocks on floors 2 and 3, retail on floor 1",
     description: [
       "A new premium Class A business center in a top location in Almaty. Modern engineering, professional PM and FM services, steady foot traffic, excellent transport access, and prestige — guaranteed at Time Square.",
     ],
     availability: [
-      { note: "office block, floor 2", rate: "25,000 ₸/m²/month excl. VAT" },
-      { note: "office block, floor 3", rate: "25,000 ₸/m²/month excl. VAT" },
-      { note: "retail, floor 1", rate: "19,000 ₸/m²/month excl. VAT" },
+      { note: "office block, floor 2", rate: "21 500 ₸/m²/month excl. VAT" },
+      { note: "office block, floor 3", rate: "21 500 ₸/m²/month excl. VAT" },
+      { note: "retail, floor 1", rate: "17 000 ₸/m²/month excl. VAT" },
     ],
     splitNote: "Office and retail areas can be subdivided",
     specs: [
@@ -344,17 +347,22 @@ const enOverlays: Record<PropertySlug, PropertyOverlay> = {
     h1: "Koktem Grand business center in Almaty",
     metaTitle: "Koktem Grand — Class B+ office lease at Dostyk 210 in Almaty | TMK WorkFlow",
     metaDescription:
-      "Koktem Grand — Class B+ business center at 210 Dostyk Avenue, Almaty. 1 250 m² office on floor 9, rate 18 100 ₸/m²/month excl. VAT. Ground and underground parking.",
+      "Koktem Grand — Class B+ business center at 210 Dostyk Avenue, Almaty. Offices 400, 600, 800 and 1 250 m², rate 18 100 ₸/m²/month excl. VAT.",
     coverAlt: "Facade of Koktem Grand business center in Almaty",
     heroPhotoAlt: "Class B+ Koktem Grand business center, 210 Dostyk Avenue, Almaty, drone view",
     address: "210 Dostyk Avenue, Medeu District, Almaty",
     shortLabel: "Class B+ · Dostyk Avenue",
-    cardFacts: ["1 250 m² office, floor 9", "18 100 ₸/m²/month excl. VAT", "Ground and underground parking"],
-    availabilitySummary: "Office on floor 9 — 1 250 m²",
+    cardFacts: ["400–1 250 m²", "18 100 ₸/m²/month excl. VAT", "Ground and underground parking"],
+    availabilitySummary: "Offices 400, 600, 800 and 1 250 m²",
     description: [
       "A Class B+ business center on Dostyk Avenue: open layout, central air conditioning, and parking. The rate includes utilities, OPEX, fit-out, and furniture; cleaning and internet are paid separately.",
     ],
-    availability: [{ note: "floor 9", rate: "18 100 ₸/m²/month excl. VAT" }],
+    availability: [
+      { note: "office", rate: "18 100 ₸/m²/month excl. VAT" },
+      { note: "office", rate: "18 100 ₸/m²/month excl. VAT" },
+      { note: "office", rate: "18 100 ₸/m²/month excl. VAT" },
+      { note: "floor 9", rate: "18 100 ₸/m²/month excl. VAT" },
+    ],
     splitNote:
       "The rate includes utilities, OPEX, fit-out, and furniture. Cleaning and internet are paid separately.",
     specs: [

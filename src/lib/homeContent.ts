@@ -7,7 +7,7 @@ export const HERO = {
   description:
     "Подберём офис, сервисное пространство или решение под ключ под задачи вашей компании. Сопроводим от заявки до заезда.",
   cta: "Подобрать офис",
-  objectsLine: "Time Square · Venus · Koktem Towers · Koktem Grand",
+  objectsLine: "Time Square · Venus · Koktem Grand",
 } as const
 
 /**
@@ -35,10 +35,10 @@ export const OFFICE_FORMATS = {
       title: "Офис",
       text: "Классический офис в бизнес-центре под аренду: выбираете площадь и этаж под структуру команды.",
       images: [
-        "/Koktem Tower/TMK_11442.webp",
-        "/Koktem Tower/floor9-2.webp",
-        "/TimeSquare/office-render-1.webp",
-        "/TimeSquare/office-render-2.webp",
+        "/TimeSquare/hall-real-2.webp",
+        "/TimeSquare/hall-real-1.webp",
+        "/Venus/office70-1.webp",
+        "/Venus/office96-1.webp",
       ],
       imageAlt: "Современное офисное пространство с зоной отдыха и переговорными",
     },
@@ -57,10 +57,10 @@ export const OFFICE_FORMATS = {
       title: "Офис под ключ",
       text: "Решение под задачи бизнеса: подбор, планировка и подготовка пространства к заезду.",
       images: [
-        "/TimeSquare/office-5.webp",
-        "/TimeSquare/office-render-4.webp",
-        "/TimeSquare/office-render-3.webp",
-        "/Koktem Tower/floor9-3.webp",
+        "/TimeSquare/hall-real-3.webp",
+        "/TimeSquare/entrance-real-1.webp",
+        "/TimeSquare/commerce-real-1.webp",
+        "/Venus/office96-2.webp",
       ],
       imageAlt: "Свободное помещение под отделку офиса под ключ",
     },

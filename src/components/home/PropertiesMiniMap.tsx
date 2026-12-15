@@ -70,7 +70,7 @@ export function PropertiesMiniMap() {
       ref={containerRef}
       className="h-full min-h-[320px] w-full overflow-hidden rounded-3xl border border-brand-100 bg-brand-50 shadow-card sm:min-h-[420px]"
       role="img"
-      aria-label="Карта Алматы с бизнес-центрами Time Square, Venus, Koktem Towers и Koktem Grand"
+      aria-label="Карта Алматы с бизнес-центрами Time Square, Venus и Koktem Grand"
     />
   )
 }

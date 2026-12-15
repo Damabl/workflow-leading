@@ -132,6 +132,8 @@ export interface Property {
   specs: SpecRow[]
   advantages: Advantage[]
   photos: PropertyPhoto[]
+  /** Скрыт с публичного сайта (сдан); данные остаются для восстановления */
+  hidden?: boolean
 }
 
 /** Выделенный блок об экосистеме TMK (5.6). Присутствует на страницах всех объектов. */
@@ -144,13 +146,20 @@ export const ECOSYSTEM = {
   ],
 } as const
 
-/** Рендеры офисов Time Square — общие для обоих офисных блоков */
-const TS_OFFICE_RENDERS = [
-  "/TimeSquare/office-render-1.webp",
-  "/TimeSquare/office-render-2.webp",
-  "/TimeSquare/office-render-3.webp",
-  "/TimeSquare/office-render-4.webp",
-  "/TimeSquare/office-render-5.webp",
+/** Реальные фото офисных / общих зон Time Square для карточек площадей */
+const TS_OFFICE_PHOTOS = [
+  "/TimeSquare/hall-real-1.webp",
+  "/TimeSquare/hall-real-2.webp",
+  "/TimeSquare/hall-real-3.webp",
+  "/TimeSquare/hall-real-4.webp",
+  "/TimeSquare/hall-real-5.webp",
+]
+
+const TS_COMMERCE_PHOTOS = [
+  "/TimeSquare/commerce-real-1.webp",
+  "/TimeSquare/hall-real-2.webp",
+  "/TimeSquare/entrance-real-1.webp",
+  "/TimeSquare/facade-real-1.webp",
 ]
 
 /** Фотографии Time Square — public/TimeSquare/ (см. README.md в этой папке). */
@@ -161,15 +170,15 @@ const timeSquare: Property = {
   h1: "Бизнес-центр Time Square в Алматы",
   metaTitle: "Time Square — аренда офисов в бизнес-центре класса А в Алматы | TMK WorkFlow",
   metaDescription:
-    "Time Square — бизнес-центр класса А в Самал-3, Алматы. Офисные блоки по 900 м² на 2 и 3 этажах, коммерция 400 м² на первом этаже, подземный паркинг на 72 места.",
-  cover: "/TimeSquare/facade-4.webp",
-  coverAlt: "Бизнес-центр Time Square в Алматы, вид с дрона на фоне гор Заилийского Алатау",
-  heroPhoto: "/TimeSquare/facade-4.webp",
+    "Time Square — бизнес-центр класса А в Самал-3, Алматы. Офисные блоки по 900 м² на 2 и 3 этажах — 21 500 ₸/м²/мес без НДС, коммерция 400 м² — 17 000 ₸/м²/мес без НДС.",
+  cover: "/TimeSquare/ground-real-1.webp",
+  coverAlt: "Бизнес-центр Time Square в Алматы, вид с улицы",
+  heroPhoto: "/TimeSquare/ground-real-1.webp",
   heroPhotoAlt:
-    "Бизнес-центр Time Square класса А в микрорайоне Самал-3 в Алматы с панорамой на горы Заилийского Алатау",
+    "Бизнес-центр Time Square класса А в микрорайоне Самал-3 в Алматы, вид с земли",
   address: "микрорайон Самал-3, 15/1, Алматы",
   shortLabel: "Класс А · Самал-3",
-  cardFacts: ["Офисные блоки по 900 м²", "Коммерция 400 м²", "Подземный паркинг"],
+  cardFacts: ["Офисы 21 500 ₸/м²", "Коммерция 17 000 ₸/м²", "Подземный паркинг"],
   availabilitySummary: "Офисные блоки на 2 и 3 этажах, коммерция на 1 этаже",
   map: { lat: 43.227971, lng: 76.95603 },
   description: [
@@ -179,26 +188,20 @@ const timeSquare: Property = {
     {
       area: "900 м²",
       note: "офисный блок, 2 этаж",
-      rate: "25 000 ₸/м²/мес без НДС",
-      photos: TS_OFFICE_RENDERS,
+      rate: "21 500 ₸/м²/мес без НДС",
+      photos: TS_OFFICE_PHOTOS,
     },
     {
       area: "900 м²",
       note: "офисный блок, 3 этаж",
-      rate: "25 000 ₸/м²/мес без НДС",
-      photos: TS_OFFICE_RENDERS,
+      rate: "21 500 ₸/м²/мес без НДС",
+      photos: TS_OFFICE_PHOTOS,
     },
     {
       area: "400 м²",
       note: "коммерция, 1 этаж",
-      rate: "19 000 ₸/м²/мес без НДС",
-      photos: [
-        "/TimeSquare/commerce-render-1.webp",
-        "/TimeSquare/commerce-render-2.webp",
-        "/TimeSquare/commerce-render-3.webp",
-        "/TimeSquare/commerce-render-4.webp",
-        "/TimeSquare/office-5.webp",
-      ],
+      rate: "17 000 ₸/м²/мес без НДС",
+      photos: TS_COMMERCE_PHOTOS,
     },
   ],
   splitNote: "Офисы и коммерческую площадь можно делить",
@@ -248,21 +251,17 @@ const timeSquare: Property = {
     },
   ],
   photos: [
+    { src: "/TimeSquare/ground-real-1.webp", alt: "Бизнес-центр Time Square, вид с улицы", category: "ground" },
+    { src: "/TimeSquare/facade-real-1.webp", alt: "Двор и фасад бизнес-центра Time Square", category: "facade" },
+    { src: "/TimeSquare/facade-real-2.webp", alt: "Фасад бизнес-центра Time Square со стороны двора", category: "facade" },
+    { src: "/TimeSquare/entrance-real-1.webp", alt: "Входная группа бизнес-центра Time Square", category: "entrance" },
     { src: "/TimeSquare/facade-4.webp", alt: "Бизнес-центр Time Square с дрона: проспект Аль-Фараби и горы Заилийского Алатау", category: "facade" },
-    { src: "/TimeSquare/ground-1.webp", alt: "Бизнес-центр Time Square, вид с земли", category: "ground" },
-    { src: "/TimeSquare/atrium-1.webp", alt: "Рендер холла-атриума Time Square со стеклянным куполом", category: "hall" },
-    { src: "/TimeSquare/atrium-2.webp", alt: "Рендер зоны ожидания в атриуме Time Square", category: "hall" },
-    { src: "/TimeSquare/atrium-3.webp", alt: "Рендер холла Time Square со стойкой ресепшн", category: "hall" },
-    { src: "/TimeSquare/office-5.webp", alt: "Коммерческое помещение на первом этаже Time Square, текущее состояние", category: "commerce" },
-    { src: "/TimeSquare/commerce-render-1.webp", alt: "Рендер коммерческого помещения Time Square: магазин", category: "commerce" },
-    { src: "/TimeSquare/commerce-render-2.webp", alt: "Рендер коммерческого помещения Time Square: бутик", category: "commerce" },
-    { src: "/TimeSquare/commerce-render-3.webp", alt: "Рендер коммерческого помещения Time Square: фронт-офис", category: "commerce" },
-    { src: "/TimeSquare/commerce-render-4.webp", alt: "Рендер коммерческого помещения Time Square: магазин у дома", category: "commerce" },
-    { src: "/TimeSquare/office-render-1.webp", alt: "Рендер офиса Open Space в Time Square с панорамными окнами", category: "offices" },
-    { src: "/TimeSquare/office-render-2.webp", alt: "Рендер рабочей зоны офисного блока Time Square", category: "offices" },
-    { src: "/TimeSquare/office-render-3.webp", alt: "Рендер переговорной комнаты в офисе Time Square", category: "offices" },
-    { src: "/TimeSquare/office-render-4.webp", alt: "Рендер рабочих мест у окна в офисе Time Square", category: "offices" },
-    { src: "/TimeSquare/office-render-5.webp", alt: "Рендер санузла в офисном блоке Time Square", category: "offices" },
+    { src: "/TimeSquare/hall-real-1.webp", alt: "Холл бизнес-центра Time Square с зоной ожидания", category: "hall" },
+    { src: "/TimeSquare/hall-real-2.webp", alt: "Атриум Time Square со световым куполом", category: "hall" },
+    { src: "/TimeSquare/hall-real-3.webp", alt: "Холл Time Square с круглой зоной отдыха", category: "hall" },
+    { src: "/TimeSquare/hall-real-4.webp", alt: "Холл Time Square, вид к выходу", category: "hall" },
+    { src: "/TimeSquare/hall-real-5.webp", alt: "Световой купол атриума Time Square", category: "hall" },
+    { src: "/TimeSquare/commerce-real-1.webp", alt: "Коммерческое помещение на первом этаже Time Square", category: "commerce" },
     { src: "/TimeSquare/parking-4.webp", alt: "Подземный паркинг бизнес-центра Time Square на 72 места", category: "parking" },
     { src: "/TimeSquare/parking-1.webp", alt: "Проезд подземного паркинга Time Square", category: "parking" },
   ],
@@ -350,6 +349,7 @@ const koktemTowers: Property = {
   slug: "koktem-towers",
   name: "Koktem Towers",
   path: "/koktem-towers",
+  hidden: true,
   h1: "Бизнес-центр Koktem Towers в Алматы",
   metaTitle: "Koktem Towers — аренда офисов класса А на Достык 180 в Алматы | TMK WorkFlow",
   metaDescription:
@@ -448,13 +448,49 @@ const koktemGrand: Property = {
   heroPhotoAlt: "Бизнес-центр Koktem Grand класса B+, проспект Достык 210, Алматы, вид с дрона",
   address: "проспект Достык, 210, Медеуский район, Алматы",
   shortLabel: "Класс B+ · проспект Достык",
-  cardFacts: ["Офис 1 250 м², 9 этаж", "18 100 ₸/м²/мес без НДС", "Наземный и подземный паркинг"],
-  availabilitySummary: "Офис на 9 этаже — 1 250 м²",
+  cardFacts: ["400–1 250 м²", "18 100 ₸/м²/мес без НДС", "Наземный и подземный паркинг"],
+  availabilitySummary: "Офисы 400, 600, 800 и 1 250 м²",
   map: { lat: 43.2300122, lng: 76.960892 },
   description: [
     "Бизнес-центр класса B+ на проспекте Достык: свободная планировка, центральное кондиционирование и паркинг. В ставку входят коммунальные услуги, OPEX, отделка и мебель; уборка и интернет оплачиваются отдельно.",
   ],
   availability: [
+    {
+      area: "400 м²",
+      note: "офис",
+      rate: "18 100 ₸/м²/мес без НДС",
+      photos: [
+        "/Koktem Grand/office-1.webp",
+        "/Koktem Grand/office-2.webp",
+        "/Koktem Grand/office-3.webp",
+        "/Koktem Grand/office-4.webp",
+        "/Koktem Grand/office-5.webp",
+      ],
+    },
+    {
+      area: "600 м²",
+      note: "офис",
+      rate: "18 100 ₸/м²/мес без НДС",
+      photos: [
+        "/Koktem Grand/office-3.webp",
+        "/Koktem Grand/office-4.webp",
+        "/Koktem Grand/office-5.webp",
+        "/Koktem Grand/office-6.webp",
+        "/Koktem Grand/office-7.webp",
+      ],
+    },
+    {
+      area: "800 м²",
+      note: "офис",
+      rate: "18 100 ₸/м²/мес без НДС",
+      photos: [
+        "/Koktem Grand/office-5.webp",
+        "/Koktem Grand/office-6.webp",
+        "/Koktem Grand/office-7.webp",
+        "/Koktem Grand/office-8.webp",
+        "/Koktem Grand/office-9.webp",
+      ],
+    },
     {
       area: "1 250 м²",
       note: "9 этаж",
@@ -565,10 +601,14 @@ const koktemGrand: Property = {
   ],
 }
 
-export const PROPERTIES: Property[] = [timeSquare, venus, koktemTowers, koktemGrand]
+/** Все объекты, включая скрытые (сданные) — для восстановления и getProperty */
+export const ALL_PROPERTIES: Property[] = [timeSquare, venus, koktemTowers, koktemGrand]
+
+/** Публичный каталог: без скрытых объектов */
+export const PROPERTIES: Property[] = ALL_PROPERTIES.filter((property) => !property.hidden)
 
 export const getProperty = (slug: PropertySlug): Property => {
-  const property = PROPERTIES.find((item) => item.slug === slug)
+  const property = ALL_PROPERTIES.find((item) => item.slug === slug)
   if (!property) throw new Error(`Unknown property slug: ${slug}`)
   return property
 }

@@ -21,7 +21,7 @@ export function PropertyCardsSection() {
         description={t.home.objectsDescription}
       />
 
-      <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {properties.map((property, index) => (
           <Reveal as="li" key={property.slug} delay={index * 90}>
             <Link
@@ -33,7 +33,7 @@ export function PropertyCardsSection() {
                   src={property.cover}
                   alt={property.coverAlt}
                   placeholderLabel={`${property.name}`}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
               </div>
 

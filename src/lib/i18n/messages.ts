@@ -180,11 +180,11 @@ const ru: Messages = {
   home: {
     seoTitle: "TMK WorkFlow — офисы и коммерческие помещения в аренду в Алматы",
     seoDescription:
-      "Аренда офисов в Алматы: четыре бизнес-центра классов А и B+ — Time Square, Venus, Koktem Towers и Koktem Grand. Подберём объект и формат офиса под задачи компании.",
+      "Аренда офисов в Алматы: бизнес-центры классов А и B+ — Time Square, Venus и Koktem Grand. Подберём объект и формат офиса под задачи компании.",
     objectsEyebrow: "Бизнес-центры",
     objectsTitle: "Выберите объект",
     objectsDescription:
-      "Четыре бизнес-центра классов А и B+: премиальные офисы и сервисные пространства в ключевых деловых локациях Алматы. Выберите объект, чтобы изучить планировки и условия аренды.",
+      "Бизнес-центры классов А и B+: премиальные офисы и сервисные пространства в ключевых деловых локациях Алматы. Выберите объект, чтобы изучить планировки и условия аренды.",
     viewObject: "Смотреть",
     availabilityEyebrow: "Доступно сейчас",
     availabilityTitle: "Актуальные площади по всем БЦ",
@@ -215,7 +215,7 @@ const ru: Messages = {
     description:
       "Подберём офис, сервисное пространство или решение под ключ под задачи вашей компании. Сопроводим от заявки до заезда.",
     cta: "Подобрать офис",
-    objectsLine: "Time Square · Venus · Koktem Towers · Koktem Grand",
+    objectsLine: "Time Square · Venus · Koktem Grand",
   },
   formats: {
     eyebrow: "ФОРМАТЫ ОФИСНЫХ РЕШЕНИЙ",
@@ -393,11 +393,11 @@ const kk: Messages = {
   home: {
     seoTitle: "TMK WorkFlow — Алматыдағы жалға берілетін офистер мен коммерциялық үй-жайлар",
     seoDescription:
-      "Алматыдағы офис жалдау: Time Square, Venus, Koktem Towers және Koktem Grand — А және B+ класты төрт бизнес-орталық. Компания міндеттеріне сай нысан мен форматты таңдаймыз.",
+      "Алматыдағы офис жалдау: Time Square, Venus және Koktem Grand — А және B+ класты бизнес-орталықтар. Компания міндеттеріне сай нысан мен форматты таңдаймыз.",
     objectsEyebrow: "Бизнес-орталықтар",
     objectsTitle: "Нысанды таңдаңыз",
     objectsDescription:
-      "А және B+ класты төрт бизнес-орталық: Алматының негізгі іскерлік аймақтарындағы премиум офистер мен сервистік кеңістіктер. Жоспарлар мен жалдау шарттарын көру үшін нысанды таңдаңыз.",
+      "А және B+ класты бизнес-орталықтар: Алматының негізгі іскерлік аймақтарындағы премиум офистер мен сервистік кеңістіктер. Жоспарлар мен жалдау шарттарын көру үшін нысанды таңдаңыз.",
     viewObject: "Қарау",
     availabilityEyebrow: "Қазір қолжетімді",
     availabilityTitle: "Барлық БО бойынша өзекті алаңдар",
@@ -428,7 +428,7 @@ const kk: Messages = {
     description:
       "Компанияңыздың міндеттеріне сай офис, сервистік кеңістік немесе кілтпен дайын шешімді таңдаймыз. Өтінімнен кіруге дейін бірге жүреміз.",
     cta: "Офис таңдау",
-    objectsLine: "Time Square · Venus · Koktem Towers · Koktem Grand",
+    objectsLine: "Time Square · Venus · Koktem Grand",
   },
   formats: {
     eyebrow: "ОФИС ШЕШІМДЕРІНІҢ ФОРМАТТАРЫ",
@@ -605,11 +605,11 @@ const en: Messages = {
   home: {
     seoTitle: "TMK WorkFlow — offices and commercial space for lease in Almaty",
     seoDescription:
-      "Office lease in Almaty: four Class A and B+ business centers — Time Square, Venus, Koktem Towers, and Koktem Grand. We’ll match the property and office format to your company’s needs.",
+      "Office lease in Almaty: Class A and B+ business centers — Time Square, Venus, and Koktem Grand. We’ll match the property and office format to your company’s needs.",
     objectsEyebrow: "Business centers",
     objectsTitle: "Choose a property",
     objectsDescription:
-      "Four Class A and B+ business centers: premium offices and serviced spaces in Almaty’s key business districts. Select a property to explore layouts and lease terms.",
+      "Class A and B+ business centers: premium offices and serviced spaces in Almaty’s key business districts. Select a property to explore layouts and lease terms.",
     viewObject: "View",
     availabilityEyebrow: "Available now",
     availabilityTitle: "Current spaces across all business centers",
@@ -640,7 +640,7 @@ const en: Messages = {
     description:
       "We’ll find an office, serviced space, or turnkey solution for your company. We support you from inquiry to move-in.",
     cta: "Find an office",
-    objectsLine: "Time Square · Venus · Koktem Towers · Koktem Grand",
+    objectsLine: "Time Square · Venus · Koktem Grand",
   },
   formats: {
     eyebrow: "OFFICE SOLUTION FORMATS",

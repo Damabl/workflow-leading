@@ -16,11 +16,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://tmk-workflow.kz/koktem-towers</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://tmk-workflow.kz/koktem-grand</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
