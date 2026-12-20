@@ -25,7 +25,9 @@ function summarize(property: Property, t: Messages["home"]) {
   const amount = `${rateAmount} ₸`
 
   return {
-    area: lots.length > 1 ? t.areaFrom.replace("{value}", smallest.area) : smallest.area,
+    area:
+      property.availabilityAreaLabel ??
+      (lots.length > 1 ? t.areaFrom.replace("{value}", smallest.area) : smallest.area),
     rate: sameRate && !cheapest.rateFrom ? amount : t.rateFrom.replace("{value}", amount),
     rateUnit: t.ratePer.replace("{unit}", rateUnit.replace(/^\//, "")),
     /** Если вариант один — сразу подставляем площадь в заявку */
@@ -80,7 +82,7 @@ export function AvailabilityTableSection() {
                     {property.availabilitySummary}
                   </td>
                   <td className="px-6 py-6">
-                    <p className="whitespace-nowrap text-xl font-bold text-brand-900">{area}</p>
+                    <p className="text-xl font-bold text-brand-900">{area}</p>
                   </td>
                   <td className="px-6 py-6">
                     <p className="whitespace-nowrap text-lg font-bold text-orange-600">{rate}</p>
@@ -113,7 +115,7 @@ export function AvailabilityTableSection() {
                   <dt className="shrink-0 text-xs font-semibold uppercase tracking-[0.1em] text-ink-soft">
                     {columns.area}
                   </dt>
-                  <dd className="text-right text-lg font-bold text-brand-900">{area}</dd>
+                  <dd className="text-right text-lg font-bold text-brand-900 break-words">{area}</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="shrink-0 text-xs font-semibold uppercase tracking-[0.1em] text-ink-soft">

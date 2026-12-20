@@ -13,6 +13,7 @@ type PropertyOverlay = {
   shortLabel: string
   cardFacts: string[]
   availabilitySummary: string
+  availabilityAreaLabel?: string
   description: string[]
   availability: Array<{ note: string; rate: string }>
   splitNote?: string
@@ -161,13 +162,14 @@ const kkOverlays: Record<PropertySlug, PropertyOverlay> = {
     h1: "Алматыдағы Koktem Grand бизнес-орталығы",
     metaTitle: "Koktem Grand — Достық 210-дағы B+ класты офис жалдау, Алматы | TMK WorkFlow",
     metaDescription:
-      "Koktem Grand — Алматы, Достық даңғылы, 210-дағы B+ класты бизнес-орталық. Офистер 400, 600, 800 және 1 250 м², ставка 18 100 ₸/м²/ай ҚҚС-сыз.",
+      "Koktem Grand — Алматы, Достық даңғылы, 210-дағы B+ класты бизнес-орталық. 150–1 250 м² офистер, ставка 18 100 ₸/м²/ай ҚҚС-сыз.",
     coverAlt: "Алматыдағы Koktem Grand бизнес-орталығының қасбеті",
     heroPhotoAlt: "B+ класты Koktem Grand бизнес-орталығы, Достық даңғылы 210, Алматы",
     address: "Достық даңғылы, 210, Медеу ауданы, Алматы",
     shortLabel: "B+ класс · Достық даңғылы",
-    cardFacts: ["400–1 250 м²", "18 100 ₸/м²/ай ҚҚС-сыз", "Жерүсті және жер асты паркинг"],
-    availabilitySummary: "Офистер 400, 600, 800 және 1 250 м²",
+    cardFacts: ["150 м²-ден 1 250 м²-ге дейін офистер", "18 100 ₸/м²/ай ҚҚС-сыз", "Жерүсті және жер асты паркинг"],
+    availabilitySummary: "150 м²-ден 1 250 м²-ге дейін офистер",
+    availabilityAreaLabel: "150–1 250 м²",
     description: [
       "Достық даңғылындағы B+ класты бизнес-орталық: еркін жоспарлау, орталық кондиционерлеу және паркинг. Ставкаға коммуналдық қызметтер, OPEX, әрлеу және жиһаз кіреді; тазалау мен интернет бөлек төленеді.",
     ],
@@ -347,13 +349,14 @@ const enOverlays: Record<PropertySlug, PropertyOverlay> = {
     h1: "Koktem Grand business center in Almaty",
     metaTitle: "Koktem Grand — Class B+ office lease at Dostyk 210 in Almaty | TMK WorkFlow",
     metaDescription:
-      "Koktem Grand — Class B+ business center at 210 Dostyk Avenue, Almaty. Offices 400, 600, 800 and 1 250 m², rate 18 100 ₸/m²/month excl. VAT.",
+      "Koktem Grand — Class B+ business center at 210 Dostyk Avenue, Almaty. Offices from 150 to 1 250 m², rate 18 100 ₸/m²/month excl. VAT.",
     coverAlt: "Facade of Koktem Grand business center in Almaty",
     heroPhotoAlt: "Class B+ Koktem Grand business center, 210 Dostyk Avenue, Almaty, drone view",
     address: "210 Dostyk Avenue, Medeu District, Almaty",
     shortLabel: "Class B+ · Dostyk Avenue",
-    cardFacts: ["400–1 250 m²", "18 100 ₸/m²/month excl. VAT", "Ground and underground parking"],
-    availabilitySummary: "Offices 400, 600, 800 and 1 250 m²",
+    cardFacts: ["Offices from 150 to 1 250 m²", "18 100 ₸/m²/month excl. VAT", "Ground and underground parking"],
+    availabilitySummary: "Offices from 150 to 1 250 m²",
+    availabilityAreaLabel: "from 150 to 1 250 m²",
     description: [
       "A Class B+ business center on Dostyk Avenue: open layout, central air conditioning, and parking. The rate includes utilities, OPEX, fit-out, and furniture; cleaning and internet are paid separately.",
     ],
@@ -423,6 +426,7 @@ function applyOverlay(property: Property, overlay: PropertyOverlay): Property {
     shortLabel: overlay.shortLabel,
     cardFacts: overlay.cardFacts,
     availabilitySummary: overlay.availabilitySummary,
+    availabilityAreaLabel: overlay.availabilityAreaLabel ?? property.availabilityAreaLabel,
     description: overlay.description,
     availability: property.availability.map((item, index) => ({
       ...item,

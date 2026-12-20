@@ -50,6 +50,9 @@ export function AvailabilityAndSpecs({
           <Reveal>
             <p className="eyebrow">{t.property.availabilityEyebrow}</p>
             <Heading className="mt-3 text-2xl sm:text-3xl">{t.property.availabilityTitle}</Heading>
+            {property.availabilityAreaLabel && (
+              <p className="mt-3 text-base text-ink-muted sm:text-lg">{property.availabilitySummary}</p>
+            )}
           </Reveal>
 
           <ul className="mt-6 space-y-3">
