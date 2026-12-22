@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Download, LogOut, Plus, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react"
+import { Download, Plus, RefreshCw, Search, SlidersHorizontal, X } from "lucide-react"
 import { Button } from "../../components/ui/button"
 import { cn } from "../../lib/utils"
 import { INPUT_BASE, borderFor } from "./fieldStyles"
@@ -7,16 +7,24 @@ import { ConfirmDialog } from "./ConfirmDialog"
 import { ActiveFilterChips, FiltersPanel } from "./FiltersPanel"
 import { LeadsTable } from "./LeadsTable"
 import { LeadModal } from "./LeadModal"
+import { LeadStatsBar } from "./LeadStatsBar"
 import { Pagination } from "./Pagination"
+import { SalesTabs } from "./SalesTabs"
 import { Toast, type ToastMessage } from "./Toast"
 import { EMPTY_FILTERS, activeFilters, toSearchParams } from "../filters"
 import * as api from "../api"
-import type { Lead, LeadDraft, LeadFilters, SortColumn, SortState } from "../types"
+import type { Lead, LeadDraft, LeadFilters, LeadStats, SortColumn, SortState } from "../types"
 
 /** Поиск не должен дёргать сервер на каждую букву. */
 const SEARCH_DEBOUNCE_MS = 350
 
-export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
+export function LeadsScreen({
+  onSignOut,
+  scope,
+}: {
+  onSignOut: () => void
+  scope?: "archive"
+}) {
   const [filters, setFilters] = useState<LeadFilters>(EMPTY_FILTERS)
   const [search, setSearch] = useState("")
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -26,6 +34,7 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
 
   const [rows, setRows] = useState<Lead[]>([])
   const [total, setTotal] = useState(0)
+  const [stats, setStats] = useState<LeadStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
 
@@ -53,8 +62,8 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
   }, [search])
 
   const params = useMemo(
-    () => toSearchParams(filters, sort, { page, pageSize }).toString(),
-    [filters, sort, page, pageSize]
+    () => toSearchParams(filters, sort, { page, pageSize }, scope).toString(),
+    [filters, sort, page, pageSize, scope]
   )
 
   const load = useCallback(async () => {
@@ -66,6 +75,7 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
       if (id !== requestId.current) return
       setRows(data.rows)
       setTotal(data.total)
+      setStats(data.stats)
     } catch (error) {
       if (id !== requestId.current) return
       if (error instanceof api.CrmError && error.status === 401) {
@@ -124,7 +134,7 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
     setExporting(true)
     try {
       /* Выгрузка повторяет фильтры экрана, но не ограничена страницей (раздел 14) */
-      await api.exportCsv(toSearchParams(filters, sort))
+      await api.exportCsv(toSearchParams(filters, sort, undefined, scope))
       notify("Файл CSV выгружен", "success")
     } catch (error) {
       notify(error instanceof Error ? error.message : "Не удалось выгрузить лиды", "error")
@@ -143,6 +153,21 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
     }
     setOpenLead(null)
     await load()
+  }
+
+  async function handleArchive(lead: Lead, archived: boolean) {
+    try {
+      await api.archiveLead(lead.id, archived)
+      notify(archived ? "Заявка перенесена в архив" : "Заявка восстановлена", "success")
+      if (openLead && openLead.id === lead.id) setOpenLead(null)
+      await load()
+    } catch (error) {
+      if (error instanceof api.CrmError && error.status === 401) {
+        onSignOut()
+        return
+      }
+      notify(error instanceof Error ? error.message : "Не удалось изменить архив", "error")
+    }
   }
 
   async function handleDelete() {
@@ -174,46 +199,14 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50/60">
-      <header className="sticky top-0 z-30 border-b border-brand-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <img
-              src="/logo-40.webp"
-              srcSet="/logo-40.webp 1x, /logo-80.webp 2x"
-              alt=""
-              className="h-9 w-9 rounded-lg object-contain"
-              width={36}
-              height={36}
-            />
-            <div className="leading-tight">
-              <div className="text-[15px] font-extrabold tracking-tight text-brand-900">
-                TMK <span className="text-orange-500">WorkFlow</span>
-              </div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-ink-soft">
-                CRM · заявки с сайта
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="flex items-center gap-2 rounded-xl px-3 py-2 text-[14px] font-medium text-ink-muted transition-colors hover:bg-brand-50 hover:text-brand-800"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">Выйти</span>
-          </button>
-        </div>
-      </header>
-
+    <div>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-xl font-bold text-brand-900 sm:text-2xl">Лиды</h1>
-            <p className="mt-0.5 text-[13px] text-ink-muted">
-              {loading && rows.length === 0 ? "Загружаем заявки" : `Всего заявок: ${total}`}
-            </p>
+            <h1 className="text-xl font-bold text-brand-900 sm:text-2xl">
+              {scope === "archive" ? "Архив заявок" : "Заявки"}
+            </h1>
+            <LeadStatsBar stats={stats} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -224,7 +217,7 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Имя, компания, телефон, email"
+                placeholder="Имя, компания, телефон, БЦ"
                 className={cn(INPUT_BASE, "h-10 pl-9 pr-9", borderFor(false))}
               />
               {search && (
@@ -278,18 +271,21 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
               <span className="hidden sm:inline">{exporting ? "Готовим" : "Экспорт CSV"}</span>
             </Button>
 
-            <Button
-              size="sm"
-              onClick={() => setOpenLead(undefined)}
-              aria-label="Добавить лид вручную"
-              className="h-10"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Добавить лид</span>
-            </Button>
+            {scope !== "archive" && (
+              <Button
+                size="sm"
+                onClick={() => setOpenLead(undefined)}
+                aria-label="Добавить лид вручную"
+                className="h-10"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Добавить лид</span>
+              </Button>
+            )}
           </div>
         </div>
 
+        <SalesTabs />
         <FiltersPanel open={filtersOpen} filters={filters} onChange={setFilters} onReset={resetFilters} />
         <ActiveFilterChips filters={filters} onClear={clearFilter} />
 
@@ -300,8 +296,11 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
           onSort={toggleSort}
           onOpen={setOpenLead}
           onDelete={setPendingDelete}
+          onArchive={scope === "archive" ? undefined : (lead) => void handleArchive(lead, true)}
+          onRestore={scope === "archive" ? (lead) => void handleArchive(lead, false) : undefined}
           onResetFilters={resetFilters}
           hasFilters={activeFilters(filters).length > 0}
+          archive={scope === "archive"}
         />
 
         <Pagination
@@ -319,13 +318,15 @@ export function LeadsScreen({ onSignOut }: { onSignOut: () => void }) {
           onClose={() => setOpenLead(null)}
           onSave={handleSave}
           onDelete={setPendingDelete}
+          onArchive={openLead && !openLead.archived_at ? () => void handleArchive(openLead, true) : undefined}
+          onRestore={openLead?.archived_at ? () => void handleArchive(openLead, false) : undefined}
         />
       )}
 
       {pendingDelete && (
         <ConfirmDialog
           title="Удалить лид?"
-          description={`Заявка ${leadTitle(pendingDelete)} будет удалена без возможности восстановления. Если лид просто не подошёл, лучше поставить статус «Отказ».`}
+          description={`Заявка ${leadTitle(pendingDelete)} будет удалена без возможности восстановления. Если заявка больше не нужна в работе, лучше перенести её в архив.`}
           confirmLabel="Удалить лид"
           busy={deleting}
           onConfirm={() => void handleDelete()}

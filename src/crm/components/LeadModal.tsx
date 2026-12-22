@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Loader2, Trash2, X } from "lucide-react"
+import { Archive, Loader2, RotateCcw, Trash2, X } from "lucide-react"
 import {
   BUILDINGS,
   BUILDING_CLASSES,
@@ -52,9 +52,11 @@ interface LeadModalProps {
   onSave: (draft: LeadDraft) => Promise<void>
   /** Запрос на удаление. Подтверждение и сам запрос — на стороне экрана лидов. */
   onDelete: (lead: Lead) => void
+  onArchive?: (lead: Lead) => void
+  onRestore?: (lead: Lead) => void
 }
 
-export function LeadModal({ lead, onClose, onSave, onDelete }: LeadModalProps) {
+export function LeadModal({ lead, onClose, onSave, onDelete, onArchive, onRestore }: LeadModalProps) {
   const initial = useMemo(() => (lead ? draftFrom(lead) : emptyDraft()), [lead])
   const [draft, setDraft] = useState<LeadDraft>(initial)
   const [showErrors, setShowErrors] = useState(false)
@@ -549,6 +551,18 @@ export function LeadModal({ lead, onClose, onSave, onDelete }: LeadModalProps) {
           </p>
           <div className="flex gap-2">
             {/* Удаление стоит отдельно от «Сохранить»: соседние кнопки легко перепутать */}
+            {lead && onRestore && lead.archived_at && (
+              <Button variant="outline" onClick={() => onRestore(lead)} disabled={saving} className="shrink-0 px-4">
+                <RotateCcw className="h-4 w-4" />
+                <span className="hidden sm:inline">Восстановить</span>
+              </Button>
+            )}
+            {lead && onArchive && !lead.archived_at && (
+              <Button variant="outline" onClick={() => onArchive(lead)} disabled={saving} className="shrink-0 px-4">
+                <Archive className="h-4 w-4" />
+                <span className="hidden sm:inline">В архив</span>
+              </Button>
+            )}
             {lead && (
               <Button
                 variant="outline"

@@ -10,7 +10,10 @@ import {
   PROCESSING_STATES,
   PROPERTY_OPTIONS,
   REJECT_REASONS,
+  SOURCE_LABELS,
+  SOURCE_OPTIONS,
 } from "@shared/crm.js"
+import { AppSelect } from "../../components/ui/AppSelect"
 import { cn } from "../../lib/utils"
 import { INPUT_BASE, INPUT_HEIGHT, LABEL_BASE, borderFor } from "./fieldStyles"
 import { FILTER_LABELS, activeFilters } from "../filters"
@@ -53,26 +56,57 @@ export function FiltersPanel({ open, filters, onChange, onReset }: FiltersPanelP
             {SELECT_FILTERS.map(({ key, options }) => (
               <label key={key} className="block">
                 <span className={LABEL_BASE}>{FILTER_LABELS[key]}</span>
-                <select
+                <AppSelect
                   value={filters[key]}
-                  onChange={(event) => set(key, event.target.value)}
+                  onChange={(value) => set(key, value)}
+                  options={[ANY, ...options]}
                   className={cn(
-                    INPUT_BASE,
                     INPUT_HEIGHT,
-                    borderFor(false),
                     "cursor-pointer",
                     filters[key] !== ANY && "border-orange-300 bg-orange-50/50 font-medium"
                   )}
-                >
-                  <option value={ANY}>{ANY}</option>
-                  {options.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
             ))}
+
+            <label className="block">
+              <span className={LABEL_BASE}>{FILTER_LABELS.source}</span>
+              <AppSelect
+                value={filters.source}
+                onChange={(value) => set("source", value)}
+                options={[{ value: ANY, label: ANY }, ...SOURCE_OPTIONS]}
+                className={cn(
+                  INPUT_HEIGHT,
+                  "cursor-pointer",
+                  filters.source !== ANY && "border-orange-300 bg-orange-50/50 font-medium"
+                )}
+              />
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className={LABEL_BASE}>Площадь от, м²</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="decimal"
+                  value={filters.area_min}
+                  onChange={(event) => set("area_min", event.target.value)}
+                  className={cn(INPUT_BASE, INPUT_HEIGHT, borderFor(false))}
+                />
+              </label>
+              <label className="block">
+                <span className={LABEL_BASE}>Площадь до, м²</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="decimal"
+                  value={filters.area_max}
+                  onChange={(event) => set("area_max", event.target.value)}
+                  className={cn(INPUT_BASE, INPUT_HEIGHT, borderFor(false))}
+                />
+              </label>
+            </div>
 
             <div className="grid grid-cols-2 gap-3 sm:col-span-2 lg:col-span-1">
               <label className="block">
@@ -133,7 +167,7 @@ export function ActiveFilterChips({
           className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white py-1 pl-3 pr-1.5 text-[12px] font-medium text-ink"
         >
           <span className="text-ink-soft">{FILTER_LABELS[key]}:</span>
-          {value}
+          {key === "source" ? (SOURCE_LABELS[value as keyof typeof SOURCE_LABELS] ?? value) : value}
           <button
             type="button"
             onClick={() => onClear(key)}

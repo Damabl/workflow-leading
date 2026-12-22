@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { cn } from "../../lib/utils"
-import { INPUT_BASE, borderFor } from "./fieldStyles"
+import { AppSelect } from "../../components/ui/AppSelect"
 
 const PAGE_SIZES = [10, 25, 50, 100]
 
@@ -21,17 +20,13 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize }: Pagina
     <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <label className="flex items-center gap-2 text-[13px] text-ink-muted">
         Показывать по
-        <select
-          value={pageSize}
-          onChange={(event) => onPageSize(Number(event.target.value))}
-          className={cn(INPUT_BASE, borderFor(false), "h-9 w-auto cursor-pointer py-0 pr-8")}
-        >
-          {PAGE_SIZES.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+        <AppSelect
+          value={String(pageSize)}
+          onChange={(value) => onPageSize(Number(value))}
+          options={PAGE_SIZES.map((size) => String(size))}
+          aria-label="Показывать по"
+          className="h-9 w-auto min-w-[4.75rem] cursor-pointer"
+        />
       </label>
 
       <div className="flex items-center gap-3">

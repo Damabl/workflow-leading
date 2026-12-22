@@ -42,7 +42,7 @@ export default function App() {
       <Routes>
         {/* CRM живёт вне вёрстки сайта: без шапки, подвала и формы заявки */}
         <Route
-          path="/crm"
+          path="/crm/*"
           element={
             <Suspense fallback={<div className="min-h-screen bg-brand-50" />}>
               <CrmPage />

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { AppSelect } from "../../components/ui/AppSelect"
 import { cn } from "../../lib/utils"
 import { INPUT_BASE, INPUT_HEIGHT, LABEL_BASE, borderFor } from "./fieldStyles"
 
@@ -126,25 +127,14 @@ interface SelectInputProps {
 
 export function SelectInput({ value, onChange, options, placeholder = "Не выбрано", invalid }: SelectInputProps) {
   return (
-    <select
+    <AppSelect
       value={value}
-      aria-invalid={invalid || undefined}
-      onChange={(event) => onChange(event.target.value)}
-      className={cn(
-        INPUT_BASE,
-        INPUT_HEIGHT,
-        borderFor(invalid),
-        "cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22%238AA0B2%22><path d=%22M5.5 7.5 10 12l4.5-4.5z%22/></svg>')] bg-[right_0.6rem_center] bg-no-repeat pr-9",
-        !value && "text-ink-soft"
-      )}
-    >
-      <option value="">{placeholder}</option>
-      {options.map((option) => (
-        <option key={option} value={option} className="text-ink">
-          {option}
-        </option>
-      ))}
-    </select>
+      onChange={onChange}
+      options={options}
+      placeholder={placeholder}
+      invalid={invalid}
+      className={cn(INPUT_HEIGHT, "cursor-pointer")}
+    />
   )
 }
 

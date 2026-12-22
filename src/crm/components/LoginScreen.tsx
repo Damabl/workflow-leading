@@ -42,7 +42,7 @@ export function LoginScreen({ onSubmit }: { onSubmit: (password: string) => Prom
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-brand-900">
             TMK <span className="text-orange-500">WorkFlow</span>
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">CRM обработки заявок с сайта</p>
+          <p className="mt-1 text-sm text-ink-muted">CRM продаж и управления арендой</p>
         </div>
 
         <form onSubmit={handleSubmit} className="card-base p-6 shadow-float">

@@ -31,7 +31,6 @@
     /* Path Aliases */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
       "@shared/*": ["./shared/*"]
     }
   },

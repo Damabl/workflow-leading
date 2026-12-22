@@ -138,16 +138,6 @@ export interface Property {
   hidden?: boolean
 }
 
-/** Выделенный блок об экосистеме TMK (5.6). Присутствует на страницах всех объектов. */
-export const ECOSYSTEM = {
-  title: "TMK WorkFlow — больше, чем аренда",
-  paragraphs: [
-    "TMK — не просто арендодатель, а точка входа в работающую бизнес-экосистему. Арендуя офис в TMK WorkFlow, компания получает доступ к партнёрской сети группы: ретейл, автобизнес, финансы, сервисы — арендаторам, которым есть что предложить друг другу, мы помогаем найти общий язык. Административный ресурс TMK открывает выход на профильные структуры и сопровождение переговоров на уровне первых лиц — от идеи до подписанных договорённостей. Внутри экосистемы выстраиваются реальные денежные и клиентские потоки: оборот вашего бизнеса растёт вместе с оборотами соседей по зданию.",
-    "Подтверждение — не обещания, а состоявшиеся сделки: аренда офиса переросла в кросс-инвестиции и совместную компанию (Qaitadan, TMK Techno Horizon), поставка мебели — в девелопмент участка (Pomo Design Center), аренда офиса МФО — в финансовое партнёрство с автодилером Doscar Group.",
-    "Дополнительно арендаторы WorkFlow получают приоритетный доступ к digital- и маркетинг-аудитам группы — диагностика точек роста бизнеса начинается уже на этапе переезда.",
-  ],
-} as const
-
 /** Реальные фото офисных / общих зон Time Square для карточек площадей */
 const TS_OFFICE_PHOTOS = [
   "/TimeSquare/hall-real-1.webp",
@@ -604,8 +594,8 @@ const koktemGrand: Property = {
   ],
 }
 
-/** Все объекты, включая скрытые (сданные) — для восстановления и getProperty */
-export const ALL_PROPERTIES: Property[] = [timeSquare, venus, koktemTowers, koktemGrand]
+/** Все объекты, включая скрытые (сданные) — для getProperty */
+const ALL_PROPERTIES: Property[] = [timeSquare, venus, koktemTowers, koktemGrand]
 
 /** Публичный каталог: без скрытых объектов */
 export const PROPERTIES: Property[] = ALL_PROPERTIES.filter((property) => !property.hidden)
@@ -615,11 +605,6 @@ export const getProperty = (slug: PropertySlug): Property => {
   if (!property) throw new Error(`Unknown property slug: ${slug}`)
   return property
 }
-
-export const TIME_SQUARE = timeSquare
-export const VENUS = venus
-export const KOKTEM_TOWERS = koktemTowers
-export const KOKTEM_GRAND = koktemGrand
 
 /** Варианты поля «Интересующий объект» в формах (9.2 ТЗ) */
 export const HELP_SELECT_PROPERTY = "Помогите подобрать"

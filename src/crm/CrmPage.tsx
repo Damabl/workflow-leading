@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from "react"
+import { Navigate, useLocation } from "react-router-dom"
 import { Loader2 } from "lucide-react"
 import * as api from "./api"
 import { LoginScreen } from "./components/LoginScreen"
 import { LeadsScreen } from "./components/LeadsScreen"
+import { BoardScreen } from "./components/BoardScreen"
+import { CrmShell } from "./components/CrmShell"
+import { BuildingsScreen } from "./estate/BuildingsScreen"
+import { BuildingWorkspace } from "./estate/BuildingWorkspace"
 
 type Access = "checking" | "guest" | "signed-in"
 
@@ -12,7 +17,8 @@ type Access = "checking" | "guest" | "signed-in"
  * Экран определяется наличием действующей сессии: сервер решает, пускать ли
  * дальше, а страница только показывает нужное состояние.
  */
-export function CrmPage() {
+function CrmPage() {
+  const location = useLocation()
   const [access, setAccess] = useState<Access>("checking")
 
   /* Служебный экран не должен попадать в поисковую выдачу */
@@ -66,7 +72,20 @@ export function CrmPage() {
 
   if (access === "guest") return <LoginScreen onSubmit={handleLogin} />
 
-  return <LeadsScreen onSignOut={handleSignOut} />
+  return (
+    <CrmShell onSignOut={handleSignOut}>
+      <CrmScreen path={location.pathname} onSignOut={handleSignOut} />
+    </CrmShell>
+  )
+}
+
+function CrmScreen({ path, onSignOut }: { path: string; onSignOut: () => void }) {
+  if (path === "/crm" || path === "/crm/") return <LeadsScreen onSignOut={onSignOut} />
+  if (path === "/crm/board" || path === "/crm/funnel") return <BoardScreen onSignOut={onSignOut} />
+  if (path === "/crm/archive") return <LeadsScreen onSignOut={onSignOut} scope="archive" />
+  if (path === "/crm/buildings") return <BuildingsScreen onSignOut={onSignOut} />
+  if (/^\/crm\/buildings\/\d+$/.test(path)) return <BuildingWorkspace onSignOut={onSignOut} />
+  return <Navigate to="/crm" replace />
 }
 
 export default CrmPage

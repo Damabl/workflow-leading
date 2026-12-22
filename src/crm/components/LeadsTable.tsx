@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown, Inbox, Trash2 } from "lucide-react"
-import { PROCESSING } from "@shared/crm.js"
+import { Archive, ArrowDown, ArrowUp, ChevronsUpDown, Inbox, RotateCcw, Trash2 } from "lucide-react"
+import { PROCESSING, isLeadOverdue } from "@shared/crm.js"
 import { cn } from "../../lib/utils"
 import { Button } from "../../components/ui/button"
 import { ProcessingBadge, StatusBadge } from "./Badges"
@@ -27,7 +27,7 @@ const COLUMNS: Column[] = [
   { key: "manager", title: "Менеджер", sort: "manager", className: "w-[135px]" },
   { key: "property", title: "Объект / формат", className: "w-[170px]" },
   { key: "created_at", title: "Дата", sort: "created_at", className: "w-[125px]" },
-  { key: "action", title: "Действие", className: "w-[185px]" },
+  { key: "action", title: "Действие", className: "w-[230px]" },
 ]
 
 interface LeadsTableProps {
@@ -37,8 +37,11 @@ interface LeadsTableProps {
   onSort: (column: SortColumn) => void
   onOpen: (lead: Lead) => void
   onDelete: (lead: Lead) => void
+  onArchive?: (lead: Lead) => void
+  onRestore?: (lead: Lead) => void
   onResetFilters: () => void
   hasFilters: boolean
+  archive?: boolean
 }
 
 export function LeadsTable({
@@ -48,8 +51,11 @@ export function LeadsTable({
   onSort,
   onOpen,
   onDelete,
+  onArchive,
+  onRestore,
   onResetFilters,
   hasFilters,
+  archive = false,
 }: LeadsTableProps) {
   return (
     <div className="card-base mt-3 overflow-hidden">
@@ -92,13 +98,20 @@ export function LeadsTable({
               rows.length === 0 && (
                 <tr>
                   <td colSpan={COLUMNS.length} className="px-4 py-16">
-                    <EmptyState hasFilters={hasFilters} onResetFilters={onResetFilters} />
+                    <EmptyState hasFilters={hasFilters} onResetFilters={onResetFilters} archive={archive} />
                   </td>
                 </tr>
               )}
 
             {rows.map((lead) => (
-              <LeadRow key={lead.id} lead={lead} onOpen={onOpen} onDelete={onDelete} />
+              <LeadRow
+                key={lead.id}
+                lead={lead}
+                onOpen={onOpen}
+                onDelete={onDelete}
+                onArchive={onArchive}
+                onRestore={onRestore}
+              />
             ))}
           </tbody>
         </table>
@@ -118,17 +131,21 @@ interface LeadRowProps {
   lead: Lead
   onOpen: (lead: Lead) => void
   onDelete: (lead: Lead) => void
+  onArchive?: (lead: Lead) => void
+  onRestore?: (lead: Lead) => void
 }
 
-function LeadRow({ lead, onOpen, onDelete }: LeadRowProps) {
+function LeadRow({ lead, onOpen, onDelete, onArchive, onRestore }: LeadRowProps) {
   const unprocessed = lead.processing === PROCESSING.NEW
+  const overdue = isLeadOverdue(lead)
 
   return (
     <tr
       onClick={() => onOpen(lead)}
       className={cn(
         "cursor-pointer border-b border-brand-50 transition-colors last:border-0 hover:bg-brand-50/60",
-        unprocessed && "bg-orange-50/30"
+        unprocessed && "bg-orange-50/30",
+        overdue && "bg-orange-50/70"
       )}
     >
       <td className="px-4 py-3">
@@ -139,8 +156,15 @@ function LeadRow({ lead, onOpen, onDelete }: LeadRowProps) {
             className={cn("mt-1 h-8 w-1 shrink-0 rounded-full", unprocessed ? "bg-orange-500" : "bg-transparent")}
           />
           <div className="min-w-0">
-            <div className="truncate font-semibold text-brand-900" title={lead.name}>
-              {lead.name || "Без имени"}
+            <div className="flex items-center gap-2">
+              <div className="truncate font-semibold text-brand-900" title={lead.name}>
+                {lead.name || "Без имени"}
+              </div>
+              {overdue && (
+                <span className="shrink-0 rounded-md bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-orange-700">
+                  Просрочено
+                </span>
+              )}
             </div>
             <div className="truncate text-[13px] text-ink-muted" title={lead.company ?? ""}>
               {dash(lead.company)}
@@ -205,6 +229,34 @@ function LeadRow({ lead, onOpen, onDelete }: LeadRowProps) {
           >
             {unprocessed ? "Обработать" : "Открыть"}
           </Button>
+          {onRestore && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onRestore(lead)
+              }}
+              title="Восстановить заявку"
+              aria-label={`Восстановить лид № ${lead.id}`}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-ink-soft transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          )}
+          {onArchive && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onArchive(lead)
+              }}
+              title="Перенести в архив"
+              aria-label={`Архивировать лид № ${lead.id}`}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-ink-soft transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+            >
+              <Archive className="h-4 w-4" />
+            </button>
+          )}
           {/* Иконка без подписи: колонка узкая, а действие редкое и подтверждается диалогом */}
           <button
             type="button"
@@ -250,19 +302,29 @@ function SkeletonRows() {
   )
 }
 
-function EmptyState({ hasFilters, onResetFilters }: { hasFilters: boolean; onResetFilters: () => void }) {
+function EmptyState({
+  hasFilters,
+  onResetFilters,
+  archive,
+}: {
+  hasFilters: boolean
+  onResetFilters: () => void
+  archive: boolean
+}) {
   return (
     <div className="flex flex-col items-center text-center">
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-400">
         <Inbox className="h-6 w-6" />
       </span>
       <p className="mt-3 font-semibold text-brand-900">
-        {hasFilters ? "Под фильтры ничего не подходит" : "Лидов пока нет"}
+        {hasFilters ? "Под фильтры ничего не подходит" : archive ? "В архиве пока пусто" : "Лидов пока нет"}
       </p>
       <p className="mt-1 max-w-sm text-[13px] text-ink-muted">
         {hasFilters
           ? "Измените условия отбора или сбросьте фильтры, чтобы увидеть все заявки."
-          : "Новые заявки с сайта появляются здесь автоматически. Лид можно добавить и вручную."}
+          : archive
+            ? "Архивированные заявки появятся здесь. Их можно восстановить в работу."
+            : "Новые заявки с сайта появляются здесь автоматически. Лид можно добавить и вручную."}
       </p>
       {hasFilters && (
         <Button size="sm" variant="outline" className="mt-4" onClick={onResetFilters}>

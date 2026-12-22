@@ -8,6 +8,8 @@
 import { db, ensureSchema } from "./db.js"
 import {
   AD_PARAMS,
+  CLOSED_STATUSES,
+  IN_WORK_STATUSES,
   LEAD_FIELDS,
   LEAD_FIELD_BY_NAME,
   PROCESSING,
@@ -117,6 +119,7 @@ const EQUALITY_FILTERS = [
   "outcome",
   "reject_reason",
   "manager",
+  "source",
 ]
 
 /** Значение фильтра выбрано, а не оставлено в положении «Все». */
@@ -125,12 +128,29 @@ const isChosen = (value) => Boolean(value) && value !== "Все"
 /** Часовой пояс менеджера: фильтр по дате должен совпадать с датой в таблице. */
 const TZ = "Asia/Almaty"
 
-function buildConditions(sql, query) {
+function parseAreaBound(value) {
+  const raw = trimmed(value).replace(",", ".")
+  if (!raw) return null
+  const number = Number(raw)
+  return Number.isFinite(number) && number >= 0 ? number : null
+}
+
+function buildConditions(sql, query, { ignoreStatus = false, ignoreScope = false } = {}) {
   const conditions = []
 
   for (const key of EQUALITY_FILTERS) {
+    if (ignoreStatus && key === "status") continue
     const value = trimmed(query[key])
     if (isChosen(value)) conditions.push(sql`${sql(key)} = ${value}`)
+  }
+
+  const areaMin = parseAreaBound(query.area_min)
+  const areaMax = parseAreaBound(query.area_max)
+  if (areaMin !== null) {
+    conditions.push(sql`COALESCE(area_to, area_from) >= ${areaMin}`)
+  }
+  if (areaMax !== null) {
+    conditions.push(sql`COALESCE(area_from, area_to) <= ${areaMax}`)
   }
 
   const from = trimmed(query.date_from)
@@ -141,6 +161,16 @@ function buildConditions(sql, query) {
   const to = trimmed(query.date_to)
   if (/^\d{4}-\d{2}-\d{2}$/.test(to)) {
     conditions.push(sql`(created_at AT TIME ZONE ${TZ})::date <= ${to}::date`)
+  }
+
+  if (!ignoreScope) {
+    const scope = trimmed(query.scope)
+    if (scope === "archive") {
+      conditions.push(sql`archived_at IS NOT NULL`)
+    } else {
+      /* Таблица и доска показывают рабочие заявки. Архив — отдельный список. */
+      conditions.push(sql`archived_at IS NULL`)
+    }
   }
 
   const search = trimmed(query.q).slice(0, 120)
@@ -160,6 +190,9 @@ function buildConditions(sql, query) {
       OR form_comment     ILIKE ${pattern}
       OR manager_comment  ILIKE ${pattern}
       OR desired_location ILIKE ${pattern}
+      OR property         ILIKE ${pattern}
+      OR viewing_property ILIKE ${pattern}
+      OR manager          ILIKE ${pattern}
       ${byPhone}
     )`)
   }
@@ -183,7 +216,61 @@ function toApiLead(row) {
   }
 
   lead.requirements = lead.requirements ?? []
+  if (lead.archived_at instanceof Date) lead.archived_at = lead.archived_at.toISOString()
   return lead
+}
+
+const CLOSED_SQL = CLOSED_STATUSES
+const IN_WORK_SQL = IN_WORK_STATUSES
+
+/** Сводка для верхней панели: те же фильтры, что у списка, без статуса и страницы. */
+async function leadStats(query) {
+  await ensureSchema()
+  const sql = db()
+  const where = buildConditions(sql, query, { ignoreStatus: true, ignoreScope: true })
+
+  const [row] = await sql`
+    SELECT
+      count(*) FILTER (
+        WHERE archived_at IS NULL
+          AND status NOT IN ${sql(CLOSED_SQL)}
+      )::int AS active,
+      count(*) FILTER (
+        WHERE archived_at IS NULL AND status = ${STATUS.NEW}
+      )::int AS new,
+      count(*) FILTER (
+        WHERE archived_at IS NULL AND status IN ${sql(IN_WORK_SQL)}
+      )::int AS in_work,
+      count(*) FILTER (
+        WHERE archived_at IS NULL AND status = ${STATUS.VIEWING_SCHEDULED}
+      )::int AS viewings,
+      count(*) FILTER (
+        WHERE archived_at IS NULL
+          AND next_action_date IS NOT NULL
+          AND next_action_date < (now() AT TIME ZONE ${TZ})::date
+          AND status NOT IN ${sql(CLOSED_SQL)}
+      )::int AS overdue,
+      count(*) FILTER (
+        WHERE archived_at IS NULL AND status = ${STATUS.DEAL}
+      )::int AS success,
+      count(*) FILTER (
+        WHERE archived_at IS NULL AND status = ${STATUS.REJECTED}
+      )::int AS rejected,
+      count(*) FILTER (WHERE archived_at IS NOT NULL)::int AS archived
+    FROM crm_leads
+    ${where}
+  `
+
+  return {
+    active: row?.active ?? 0,
+    new: row?.new ?? 0,
+    in_work: row?.in_work ?? 0,
+    viewings: row?.viewings ?? 0,
+    overdue: row?.overdue ?? 0,
+    success: row?.success ?? 0,
+    rejected: row?.rejected ?? 0,
+    archived: row?.archived ?? 0,
+  }
 }
 
 /**
@@ -203,7 +290,13 @@ export async function listLeads(query, { all = false } = {}) {
 
   if (all) {
     const rows = await sql`SELECT * FROM crm_leads ${where} ${orderBy}`
-    return { rows: rows.map(toApiLead), total: rows.length, page: 1, pageSize: rows.length }
+    return {
+      rows: rows.map(toApiLead),
+      total: rows.length,
+      page: 1,
+      pageSize: rows.length,
+      stats: await leadStats(query),
+    }
   }
 
   const pageSize = PAGE_SIZES.includes(Number(query.page_size)) ? Number(query.page_size) : 25
@@ -219,12 +312,14 @@ export async function listLeads(query, { all = false } = {}) {
   `
 
   const total = rows.length > 0 ? Number(rows[0].total_count) : 0
+  const stats = await leadStats(query)
 
   return {
     rows: rows.map(({ total_count, ...row }) => toApiLead(row)),
     total,
     page,
     pageSize,
+    stats,
   }
 }
 
@@ -279,6 +374,25 @@ export async function getLead(id) {
  * Удаление лида. Возвращает признак того, что строка была и её убрали:
  * повторный запрос по тому же id отдаёт false, и вызывающий код отвечает 404.
  */
+export async function setLeadArchived(id, archived) {
+  await ensureSchema()
+  const sql = db()
+  const [updated] = archived
+    ? await sql`
+        UPDATE crm_leads
+        SET archived_at = COALESCE(archived_at, now()), updated_at = now()
+        WHERE id = ${id}
+        RETURNING *
+      `
+    : await sql`
+        UPDATE crm_leads
+        SET archived_at = NULL, updated_at = now()
+        WHERE id = ${id}
+        RETURNING *
+      `
+  return updated ? toApiLead(updated) : null
+}
+
 export async function deleteLead(id) {
   await ensureSchema()
   const sql = db()

@@ -131,7 +131,7 @@ const SCHEMA_SQL = `
     -- 6.2. Обработка лида
     processing        text        NOT NULL DEFAULT 'Не обработан',
     manager           text,
-    status            text        NOT NULL DEFAULT 'Новый',
+    status            text        NOT NULL DEFAULT 'Новые',
     quality           text,
     client_need       text,
 
@@ -180,6 +180,130 @@ const SCHEMA_SQL = `
   -- Метки Privacy Sandbox / iOS: добавляем к уже существующим таблицам
   ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS gbraid text;
   ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS wbraid text;
+  ALTER TABLE crm_leads ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+  ALTER TABLE crm_leads ALTER COLUMN status SET DEFAULT 'Новые';
+  CREATE INDEX IF NOT EXISTS crm_leads_archived_at_idx ON crm_leads (archived_at);
+  CREATE INDEX IF NOT EXISTS crm_leads_next_action_date_idx ON crm_leads (next_action_date);
+
+  -- Старые этапы воронки переносятся в шесть колонок доски аренды.
+  UPDATE crm_leads SET status = 'Новые' WHERE status = 'Новый';
+  UPDATE crm_leads SET status = 'Связались' WHERE status IN ('Не дозвонились', 'Выявление потребности', 'Отложен');
+  UPDATE crm_leads SET status = 'Назначен просмотр' WHERE status = 'Просмотр назначен';
+  UPDATE crm_leads SET status = 'Переговоры' WHERE status IN ('Предложение отправлено', 'Просмотр проведён', 'Договор на согласовании');
+  UPDATE crm_leads SET status = 'Успешно' WHERE status = 'Сделка';
+  UPDATE crm_leads SET status = 'Отказ / Нецелевые' WHERE status IN ('Отказ', 'Нецелевой', 'Дубль');
+
+  -- Управление арендой, этап 1: структура БЦ → этаж → блок → офис.
+  -- Таблицы лидов не меняются. Откат: DROP таблиц pm_* — заявки остаются.
+  CREATE TABLE IF NOT EXISTS pm_buildings (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    catalog_key    text,
+    name           text        NOT NULL,
+    address        text        NOT NULL,
+    total_area     numeric(12,2) NOT NULL,
+    rentable_area  numeric(12,2) NOT NULL,
+    photo_url      text,
+    revision       integer     NOT NULL DEFAULT 1,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    archived_at    timestamptz
+  );
+
+  CREATE UNIQUE INDEX IF NOT EXISTS pm_buildings_catalog_key_uidx
+    ON pm_buildings (catalog_key)
+    WHERE catalog_key IS NOT NULL AND archived_at IS NULL;
+
+  CREATE TABLE IF NOT EXISTS pm_floors (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    building_id    bigint      NOT NULL REFERENCES pm_buildings (id),
+    name           text        NOT NULL,
+    rentable_area  numeric(12,2) NOT NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    archived_at    timestamptz
+  );
+
+  CREATE UNIQUE INDEX IF NOT EXISTS pm_floors_building_name_uidx
+    ON pm_floors (building_id, lower(name))
+    WHERE archived_at IS NULL;
+
+  CREATE TABLE IF NOT EXISTS pm_blocks (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    floor_id       bigint      NOT NULL REFERENCES pm_floors (id),
+    label          text        NOT NULL,
+    area           numeric(12,2) NOT NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    archived_at    timestamptz
+  );
+
+  CREATE UNIQUE INDEX IF NOT EXISTS pm_blocks_floor_label_uidx
+    ON pm_blocks (floor_id, lower(label))
+    WHERE archived_at IS NULL;
+
+  CREATE TABLE IF NOT EXISTS pm_units (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    block_id       bigint      NOT NULL REFERENCES pm_blocks (id),
+    floor_id       bigint      NOT NULL REFERENCES pm_floors (id),
+    building_id    bigint      NOT NULL REFERENCES pm_buildings (id),
+    name           text        NOT NULL,
+    area           numeric(12,2) NOT NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    archived_at    timestamptz
+  );
+
+  CREATE UNIQUE INDEX IF NOT EXISTS pm_units_floor_name_uidx
+    ON pm_units (floor_id, lower(name))
+    WHERE archived_at IS NULL;
+
+  CREATE INDEX IF NOT EXISTS pm_units_block_idx ON pm_units (block_id);
+  CREATE INDEX IF NOT EXISTS pm_units_building_idx ON pm_units (building_id);
+
+  CREATE TABLE IF NOT EXISTS pm_operations (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    building_id    bigint      NOT NULL REFERENCES pm_buildings (id),
+    kind           text        NOT NULL,
+    payload        jsonb       NOT NULL DEFAULT '{}'::jsonb,
+    created_at     timestamptz NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS pm_operation_units (
+    operation_id   bigint      NOT NULL REFERENCES pm_operations (id),
+    unit_id        bigint      NOT NULL REFERENCES pm_units (id),
+    role           text        NOT NULL,
+    PRIMARY KEY (operation_id, unit_id, role)
+  );
+
+  CREATE TABLE IF NOT EXISTS pm_idempotency (
+    key            text        PRIMARY KEY,
+    status         text        NOT NULL DEFAULT 'pending',
+    response       jsonb,
+    created_at     timestamptz NOT NULL DEFAULT now()
+  );
+
+  -- Этап 2: арендаторы и договоры. Таблицы пустые, UI этапа 1 их не читает.
+  -- Один офис сможет хранить все периоды аренды через pm_leases.unit_id.
+  CREATE TABLE IF NOT EXISTS pm_tenants (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name           text        NOT NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    archived_at    timestamptz
+  );
+
+  CREATE TABLE IF NOT EXISTS pm_leases (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    unit_id        bigint      NOT NULL REFERENCES pm_units (id),
+    tenant_id      bigint      REFERENCES pm_tenants (id),
+    starts_on      date,
+    ends_on        date,
+    status         text        NOT NULL DEFAULT 'draft',
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now()
+  );
+
+  CREATE INDEX IF NOT EXISTS pm_leases_unit_idx ON pm_leases (unit_id);
 `
 
 /**

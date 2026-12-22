@@ -57,6 +57,12 @@ export const saveLead = (id: number, draft: Partial<LeadDraft>) =>
     body: JSON.stringify({ ...draft, id }),
   }).then((data) => data.lead)
 
+export const archiveLead = (id: number, archived: boolean) =>
+  request<{ lead: Lead }>("/api/crm/leads", {
+    method: "PATCH",
+    body: JSON.stringify({ id, archived }),
+  }).then((data) => data.lead)
+
 export const deleteLead = (id: number) =>
   request<{ ok: true }>(`/api/crm/leads?id=${id}`, { method: "DELETE" })
 

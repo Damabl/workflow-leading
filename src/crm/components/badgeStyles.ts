@@ -12,20 +12,12 @@ import type { LeadQuality, LeadStatus, ProcessingState } from "../types"
 const NEUTRAL = "bg-slate-100 text-slate-600 ring-slate-200"
 
 export const STATUS_STYLES: Record<LeadStatus, string> = {
-  "Новый": "bg-orange-50 text-orange-700 ring-orange-200",
-  "Связались": "bg-brand-50 text-brand-700 ring-brand-200",
-  "Не дозвонились": "bg-amber-50 text-amber-700 ring-amber-200",
-  "Выявление потребности": "bg-brand-50 text-brand-700 ring-brand-200",
-  "Предложение отправлено": "bg-brand-100 text-brand-800 ring-brand-300",
-  "Просмотр назначен": "bg-violet-50 text-violet-700 ring-violet-200",
-  "Просмотр проведён": "bg-violet-100 text-violet-800 ring-violet-300",
-  "Переговоры": "bg-sky-100 text-sky-800 ring-sky-300",
-  "Договор на согласовании": "bg-teal-50 text-teal-700 ring-teal-200",
-  "Сделка": "bg-emerald-100 text-emerald-800 ring-emerald-300",
-  "Отложен": "bg-amber-50 text-amber-700 ring-amber-200",
-  "Отказ": "bg-rose-50 text-rose-700 ring-rose-200",
-  "Нецелевой": NEUTRAL,
-  "Дубль": NEUTRAL,
+  Новые: "bg-orange-50 text-orange-700 ring-orange-200",
+  Связались: "bg-brand-50 text-brand-700 ring-brand-200",
+  "Назначен просмотр": "bg-violet-50 text-violet-700 ring-violet-200",
+  Переговоры: "bg-sky-100 text-sky-800 ring-sky-300",
+  Успешно: "bg-emerald-100 text-emerald-800 ring-emerald-300",
+  "Отказ / Нецелевые": "bg-rose-50 text-rose-700 ring-rose-200",
 }
 
 export const PROCESSING_STYLES: Record<ProcessingState, string> = {

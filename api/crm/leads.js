@@ -10,7 +10,15 @@
 import { requireSession } from "../_lib/auth.js"
 import { isDatabaseConfigured } from "../_lib/db.js"
 import { json, methodNotAllowed, readBody } from "../_lib/http.js"
-import { coerceLeadFields, createLead, deleteLead, getLead, listLeads, updateLead } from "../_lib/leads.js"
+import {
+  coerceLeadFields,
+  createLead,
+  deleteLead,
+  getLead,
+  listLeads,
+  setLeadArchived,
+  updateLead,
+} from "../_lib/leads.js"
 import { LEAD_FIELD_BY_NAME, requiredFieldsFor } from "../../shared/crm.js"
 
 /**
@@ -73,12 +81,29 @@ export default async function handler(req, res) {
       const current = await getLead(id)
       if (!current) return json(res, 404, { error: "Лид не найден" })
 
-      const problems = missingRequired({ ...current, ...values })
-      if (problems.length > 0) {
-        return json(res, 400, { error: `Заполните обязательные поля: ${problems.join(", ")}` })
+      const archiveFlag = body.archived
+      const hasArchiveFlag = archiveFlag === true || archiveFlag === false
+      const hasFields = Object.keys(values).length > 0
+
+      if (!hasFields && !hasArchiveFlag) {
+        return json(res, 400, { error: "Нет данных для сохранения" })
       }
 
-      return json(res, 200, { lead: await updateLead(id, values) })
+      if (hasFields) {
+        const problems = missingRequired({ ...current, ...values })
+        if (problems.length > 0) {
+          return json(res, 400, { error: `Заполните обязательные поля: ${problems.join(", ")}` })
+        }
+      }
+
+      let lead = current
+      if (hasFields) lead = (await updateLead(id, values)) ?? lead
+      if (hasArchiveFlag) {
+        lead = await setLeadArchived(id, archiveFlag)
+        if (!lead) return json(res, 404, { error: "Лид не найден" })
+      }
+
+      return json(res, 200, { lead })
     }
 
     return methodNotAllowed(res, ["GET", "POST", "PATCH", "DELETE"])

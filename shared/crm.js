@@ -57,20 +57,12 @@ export const PROCESSING_STATES = /** @type {const} */ ([
 ])
 
 export const LEAD_STATUSES = /** @type {const} */ ([
-  "Новый",
+  "Новые",
   "Связались",
-  "Не дозвонились",
-  "Выявление потребности",
-  "Предложение отправлено",
-  "Просмотр назначен",
-  "Просмотр проведён",
+  "Назначен просмотр",
   "Переговоры",
-  "Договор на согласовании",
-  "Сделка",
-  "Отложен",
-  "Отказ",
-  "Нецелевой",
-  "Дубль",
+  "Успешно",
+  "Отказ / Нецелевые",
 ])
 
 export const LEAD_QUALITIES = /** @type {const} */ ([
@@ -164,12 +156,20 @@ export const MANAGERS = /** @type {const} */ ([
 /* ------------------------------------------------------------------ */
 
 export const STATUS = /** @type {const} */ ({
-  NEW: "Новый",
-  VIEWING_SCHEDULED: "Просмотр назначен",
-  VIEWING_DONE: "Просмотр проведён",
-  DEAL: "Сделка",
-  REJECTED: "Отказ",
+  NEW: "Новые",
+  CONTACTED: "Связались",
+  VIEWING_SCHEDULED: "Назначен просмотр",
+  NEGOTIATION: "Переговоры",
+  DEAL: "Успешно",
+  REJECTED: "Отказ / Нецелевые",
 })
+
+export const CLOSED_STATUSES = /** @type {const} */ ([STATUS.DEAL, STATUS.REJECTED])
+export const IN_WORK_STATUSES = /** @type {const} */ ([
+  STATUS.CONTACTED,
+  STATUS.VIEWING_SCHEDULED,
+  STATUS.NEGOTIATION,
+])
 
 export const PROCESSING = /** @type {const} */ ({
   NEW: "Не обработан",
@@ -179,7 +179,7 @@ export const PROCESSING = /** @type {const} */ ({
 })
 
 /** Вариант «Интересующий объект», раскрывающий поле «Желаемая локация». */
-export const PROPERTY_OTHER = "Ищет другой объект / офис"
+const PROPERTY_OTHER = "Ищет другой объект / офис"
 
 /** Откуда пришёл лид. Заявка с сайта или ручное добавление (раздел 13). */
 export const SOURCES = /** @type {const} */ ({
@@ -191,6 +191,21 @@ export const SOURCE_LABELS = /** @type {const} */ ({
   site: "Заявка с сайта",
   manual: "Ручное добавление",
 })
+
+export const SOURCE_OPTIONS = /** @type {const} */ ([
+  { value: "site", label: "Заявка с сайта" },
+  { value: "manual", label: "Ручное добавление" },
+])
+
+/** Подписи колонок доски: этап и короткий смысл для менеджера. */
+export const BOARD_COLUMNS = /** @type {const} */ ([
+  { status: STATUS.NEW, hint: "Новые обращения" },
+  { status: STATUS.CONTACTED, hint: "Первый контакт" },
+  { status: STATUS.VIEWING_SCHEDULED, hint: "Встреча в БЦ" },
+  { status: STATUS.NEGOTIATION, hint: "Условия аренды" },
+  { status: STATUS.DEAL, hint: "Сделка" },
+  { status: STATUS.REJECTED, hint: "Отказ / нецелевые" },
+])
 
 /* ------------------------------------------------------------------ */
 /* Схема полей лида                                                     */
@@ -273,20 +288,6 @@ export const LEAD_FIELDS = [
 /** Быстрый доступ к описанию поля по имени. */
 export const LEAD_FIELD_BY_NAME = new Map(LEAD_FIELDS.map((field) => [field.name, field]))
 
-/** Поля, которые заполняются автоматически и не приходят из формы карточки. */
-export const READONLY_FIELDS = /** @type {const} */ ([
-  "id",
-  "created_at",
-  "updated_at",
-  "source",
-  "gclid",
-  "gbraid",
-  "wbraid",
-  "utm_source",
-  "utm_campaign",
-  "utm_term",
-])
-
 /** Метки рекламы (раздел 15.3). Совпадают с AD_PARAMS в src/lib/attribution.ts. */
 export const AD_PARAMS = /** @type {const} */ ([
   "gclid",
@@ -314,9 +315,6 @@ export function requiredFieldsFor(lead) {
   if (lead.status === STATUS.VIEWING_SCHEDULED) {
     required.push("viewing_property", "viewing_date", "viewing_time")
   }
-  if (lead.status === STATUS.VIEWING_DONE) {
-    required.push("viewing_result")
-  }
   if (lead.status === STATUS.REJECTED) {
     required.push("reject_reason")
   }
@@ -325,8 +323,25 @@ export function requiredFieldsFor(lead) {
 }
 
 /** Показывать ли блок просмотра объекта (раздел 9). */
-export const showsViewing = (status) =>
-  status === STATUS.VIEWING_SCHEDULED || status === STATUS.VIEWING_DONE
+export const showsViewing = (status) => status === STATUS.VIEWING_SCHEDULED
+
+/** Сегодняшняя дата менеджера, ГГГГ-ММ-ДД. */
+function todayInAlmaty(now = new Date()) {
+  return now.toLocaleDateString("en-CA", { timeZone: "Asia/Almaty" })
+}
+
+/**
+ * Просрочено следующее действие: дата уже прошла, заявка ещё в работе.
+ * Закрытые этапы и архив не подсвечиваются.
+ *
+ * @param {{ next_action_date?: string | null, status?: string | null, archived_at?: string | null }} lead
+ * @param {string} [today]
+ */
+export function isLeadOverdue(lead, today = todayInAlmaty()) {
+  if (!lead?.next_action_date || lead.archived_at) return false
+  if (CLOSED_STATUSES.includes(lead.status)) return false
+  return lead.next_action_date < today
+}
 
 /** Показывать ли итоговые параметры сделки (раздел 11). */
 export const showsDeal = (status) => status === STATUS.DEAL

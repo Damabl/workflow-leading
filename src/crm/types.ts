@@ -101,6 +101,8 @@ export interface Lead {
   deal_rent_month: number | null
   deal_move_in: string | null
   deal_term: LeaseTerm | null
+
+  archived_at: string | null
 }
 
 /** Редактируемая часть лида: всё, кроме служебных полей и меток рекламы. */
@@ -116,6 +118,7 @@ export type LeadDraft = Omit<
   | "utm_source"
   | "utm_campaign"
   | "utm_term"
+  | "archived_at"
 >
 
 /** Состояние панели фильтров главного экрана (раздел 4 ТЗ). */
@@ -130,8 +133,22 @@ export interface LeadFilters {
   outcome: string
   reject_reason: string
   manager: string
+  source: string
+  area_min: string
+  area_max: string
   date_from: string
   date_to: string
+}
+
+export interface LeadStats {
+  active: number
+  new: number
+  in_work: number
+  viewings: number
+  overdue: number
+  success: number
+  rejected: number
+  archived: number
 }
 
 export interface LeadsPage {
@@ -139,6 +156,7 @@ export interface LeadsPage {
   total: number
   page: number
   pageSize: number
+  stats: LeadStats
 }
 
 export type SortColumn = "created_at" | "updated_at" | "name" | "company" | "status" | "processing" | "manager"

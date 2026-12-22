@@ -22,13 +22,6 @@ export function formatDate(value: string | null): string {
   return year && month && day ? `${day}.${month}.${year}` : value
 }
 
-/** Суммы в тенге с неразрывными разрядами. */
-export const formatMoney = (value: number | null): string =>
-  value === null || value === undefined ? "—" : `${value.toLocaleString("ru-RU")} ₸`
-
-export const formatArea = (value: number | null): string =>
-  value === null || value === undefined ? "—" : `${value.toLocaleString("ru-RU")} м²`
-
 /** Телефон в базе хранится как +7XXXXXXXXXX — показываем привычной маской. */
 export function formatPhone(value: string | null): string {
   if (!value) return "—"

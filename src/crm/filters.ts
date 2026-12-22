@@ -14,6 +14,9 @@ export const EMPTY_FILTERS: LeadFilters = {
   outcome: ANY,
   reject_reason: ANY,
   manager: ANY,
+  source: ANY,
+  area_min: "",
+  area_max: "",
   date_from: "",
   date_to: "",
 }
@@ -30,12 +33,18 @@ export const FILTER_LABELS: Record<keyof LeadFilters, string> = {
   outcome: "Итог лида",
   reject_reason: "Причина отказа",
   manager: "Ответственный менеджер",
+  source: "Источник",
+  area_min: "Площадь от",
+  area_max: "Площадь до",
   date_from: "Дата с",
   date_to: "Дата по",
 }
 
 const isActive = (key: keyof LeadFilters, value: string) =>
-  Boolean(value) && (key === "q" || key === "date_from" || key === "date_to" ? true : value !== ANY)
+  Boolean(value) &&
+  (key === "q" || key === "date_from" || key === "date_to" || key === "area_min" || key === "area_max"
+    ? true
+    : value !== ANY)
 
 /** Только выбранные фильтры — в положении «Все» фильтр в запрос не уходит. */
 export function activeFilters(filters: LeadFilters): Array<[keyof LeadFilters, string]> {
@@ -48,7 +57,8 @@ export function activeFilters(filters: LeadFilters): Array<[keyof LeadFilters, s
 export function toSearchParams(
   filters: LeadFilters,
   sort: SortState,
-  page?: { page: number; pageSize: number }
+  page?: { page: number; pageSize: number },
+  scope?: "archive" | "board"
 ): URLSearchParams {
   const params = new URLSearchParams()
 
@@ -58,6 +68,7 @@ export function toSearchParams(
 
   params.set("sort", sort.column)
   params.set("order", sort.order)
+  if (scope) params.set("scope", scope)
 
   if (page) {
     params.set("page", String(page.page))

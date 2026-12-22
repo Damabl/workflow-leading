@@ -124,7 +124,7 @@ export interface SubmitLeadPayload extends LeadFormValues {
  * сервер молча подтверждает более быстрые отправки, поэтому те же правила нужны
  * и на клиенте — чтобы не засчитать бота как заявку в аналитике.
  */
-export const MIN_FILL_MS = 3000
+const MIN_FILL_MS = 3000
 
 export interface SubmitLeadResult {
   ok: boolean
@@ -167,6 +167,3 @@ export async function submitLead(payload: SubmitLeadPayload): Promise<SubmitLead
 
   return { ok: true, accepted: isAcceptedLead(payload) }
 }
-
-export const SUCCESS_MESSAGE =
-  "Спасибо! Заявка успешно отправлена. Наш менеджер свяжется с вами в ближайшее время"
